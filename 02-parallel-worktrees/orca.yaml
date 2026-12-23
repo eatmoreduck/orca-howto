@@ -1,0 +1,66 @@
+# orca.yaml — Repository-level worktree bootstrap & archive hooks
+# Copy to the root of your primary Git checkout:
+#   cp 02-parallel-worktrees/orca.yaml /path/to/your-repo/orca.yaml
+#
+# Built-in environment variables injected by Orca during hook execution:
+#   $ORCA_ROOT_PATH       — Absolute path to the primary repository checkout
+#   $ORCA_WORKTREE_PATH   — Absolute path to the newly created / target worktree
+#   $ORCA_WORKSPACE_NAME  — Display name of the current Orca workspace
+#   $ORCA_WORKTREE_ID     — Full Orca worktree ID (<repoId>::<worktreePath>)
+
+# Wait until scripts.setup finishes before starting the launched coding agent
+# (Options: "wait-for-setup" | "start-immediately")
+setupAgentStartupPolicy: wait-for-setup
+
+scripts:
+  # Runs automatically after a new Orca-managed worktree is created
+  setup: |
+    set -euo pipefail
+    echo "==> [orca.yaml] Bootstrapping workspace: ${ORCA_WORKSPACE_NAME:-unknown}"
+
+    # 1. Symlink untracked local environment files from the primary checkout
+    for env_file in .env .env.local .env.development.local; do
+      if [ -f "${ORCA_ROOT_PATH}/${env_file}" ] && [ ! -e "${ORCA_WORKTREE_PATH}/${env_file}" ]; then
+        ln -s "${ORCA_ROOT_PATH}/${env_file}" "${ORCA_WORKTREE_PATH}/${env_file}"
+        echo "  + Linked ${env_file} from primary checkout"
+      fi
+    done
+
+    # 2. Install dependencies using local package-manager caches where available
+    if [ -f "pnpm-lock.yaml" ]; then
+      echo "  + Installing Node dependencies with pnpm (prefer-offline)..."
+      pnpm install --frozen-lockfile --prefer-offline
+    elif [ -f "bun.lock" ] || [ -f "bun.lockb" ]; then
+      echo "  + Installing dependencies with bun..."
+      bun install --frozen-lockfile
+    elif [ -f "yarn.lock" ]; then
+      echo "  + Installing Node dependencies with yarn..."
+      yarn install --immutable || yarn install --frozen-lockfile
+    elif [ -f "package-lock.json" ]; then
+      echo "  + Installing Node dependencies with npm ci..."
+      npm ci --prefer-offline --no-audit
+    fi
+
+    if [ -f "uv.lock" ]; then
+      echo "  + Syncing Python virtual environment with uv..."
+      uv sync --frozen
+    elif [ -f "pyproject.toml" ] && command -v uv >/dev/null 2>&1; then
+      echo "  + Syncing Python project with uv..."
+      uv sync
+    fi
+
+    echo "==> [orca.yaml] Setup complete for ${ORCA_WORKSPACE_NAME:-worktree}."
+
+  # Runs before a worktree is archived in Orca or removed via `orca worktree rm --run-hooks`
+  archive: |
+    set -euo pipefail
+    echo "==> [orca.yaml] Cleaning up ephemeral artifacts for ${ORCA_WORKSPACE_NAME:-worktree}..."
+
+    # Stop any per-worktree Docker Compose stack if present
+    if [ -f "docker-compose.yml" ] && command -v docker >/dev/null 2>&1; then
+      docker compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+    fi
+
+    # Remove heavy local build caches before archival
+    rm -rf .next .turbo dist coverage .pytest_cache 2>/dev/null || true
+    echo "==> [orca.yaml] Archive hook finished."

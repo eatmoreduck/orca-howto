@@ -1,0 +1,23 @@
+[project]
+name = "orca-howto-builder"
+version = "1.0.0"
+description = "Bilingual static e-book website, offline EPUB builder, and doc validators for Orca How-To"
+requires-python = ">=3.10"
+dependencies = [
+    "markdown>=3.7",
+    "pygments>=2.18.0",
+    "beautifulsoup4>=4.12.3",
+    "jinja2>=3.1.4",
+    "ebooklib>=0.18",
+    "pillow>=10.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests"]
+python_files = ["test_*.py"]
+addopts = "-v"

@@ -1,0 +1,25 @@
+name: Docs Quality & Build Check
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Bilingual Sync, Links, Mermaid, Shell & Builders
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate all shell script templates (bash -n)
+        run: |
+          find . -name "*.sh" -not -path "./.git/*" -not -path "./scripts/.venv/*" -print0 | xargs -0 -n1 bash -n
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Run quality gates and builder unit tests
+        run: uv run --project scripts --extra dev pytest scripts/tests/ -v

@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 2,
+  "id": "team-workflow-pack",
+  "name": "Team Workflow & MCP Pack",
+  "version": "0.1.0",
+  "description": "Declarative Orca plugin template contributing command palette actions, keyboard shortcuts, a status bar button, and a shared MCP server for launched agents.",
+  "author": {
+    "name": "Orca How-To Guide",
+    "url": "https://orca.dev/docs"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "declarative",
+  "contributes": {
+    "commands": [
+      {
+        "id": "focus.checks",
+        "title": "Workflow Pack: Toggle Checks Panel",
+        "when": "workspace",
+        "action": "sidebar.checks.toggle"
+      },
+      {
+        "id": "focus.ports",
+        "title": "Workflow Pack: Toggle Listening Ports Panel",
+        "when": "workspace",
+        "action": "sidebar.ports.toggle"
+      },
+      {
+        "id": "focus.board",
+        "title": "Workflow Pack: Open Workspace Board",
+        "when": "workspace",
+        "action": "workspace.openBoard"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "focus.checks",
+        "key": "Mod+Shift+J",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "checks-shortcut",
+        "text": "Checks",
+        "icon": "check",
+        "tone": "neutral",
+        "tooltip": "Toggle workspace CI & review checks sidebar",
+        "alignment": "right",
+        "command": "focus.checks"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "team_docs",
+        "url": "https://mcp.example.com/mcp"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+name: Build & Release Offline EPUB E-Books
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  epub:
+    name: Build English & Simplified Chinese EPUBs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Build bilingual EPUB editions
+        run: |
+          uv run scripts/build_epub.py --lang en --output orca-howto-guide.epub
+          uv run scripts/build_epub.py --lang zh --output orca-howto-guide.zh.epub
+          ls -lh orca-howto-guide*.epub
+
+      - name: Upload EPUB workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: orca-howto-epubs
+          path: |
+            orca-howto-guide.epub
+            orca-howto-guide.zh.epub
+
+      - name: Publish GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            orca-howto-guide.epub
+            orca-howto-guide.zh.epub

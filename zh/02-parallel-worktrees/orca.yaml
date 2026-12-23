@@ -1,0 +1,66 @@
+# orca.yaml — 项目级 Worktree 自动化初始化与归档钩子模板
+# 请复制到你项目主检出目录（Primary Checkout）的根路径下：
+#   cp zh/02-parallel-worktrees/orca.yaml /path/to/your-repo/orca.yaml
+#
+# Orca 执行钩子脚本时自动注入的内置环境变量：
+#   $ORCA_ROOT_PATH       — 主仓库（Primary Checkout）根目录绝对路径
+#   $ORCA_WORKTREE_PATH   — 当前新建或操作的目标 Worktree 绝对路径
+#   $ORCA_WORKSPACE_NAME  — 当前 Orca 工作区的显示名称
+#   $ORCA_WORKTREE_ID     — 当前 Worktree 完整 ID（格式：<repoId>::<worktreePath>）
+
+# 等待 scripts.setup 依赖安装执行完毕后再启动随工作区派发的编程 Agent
+# （可选值："wait-for-setup" | "start-immediately"）
+setupAgentStartupPolicy: wait-for-setup
+
+scripts:
+  # 新建 Orca 托管 Worktree 后自动执行
+  setup: |
+    set -euo pipefail
+    echo "==> [orca.yaml] 正在初始化工作区: ${ORCA_WORKSPACE_NAME:-unknown}"
+
+    # 1. 从主检出目录自动软链未被 Git 跟踪的本地环境变量文件
+    for env_file in .env .env.local .env.development.local; do
+      if [ -f "${ORCA_ROOT_PATH}/${env_file}" ] && [ ! -e "${ORCA_WORKTREE_PATH}/${env_file}" ]; then
+        ln -s "${ORCA_ROOT_PATH}/${env_file}" "${ORCA_WORKTREE_PATH}/${env_file}"
+        echo "  + 已从主工作区软链 ${env_file}"
+      fi
+    done
+
+    # 2. 自动检测锁文件，优先复用本机包管理器缓存极速安装依赖
+    if [ -f "pnpm-lock.yaml" ]; then
+      echo "  + 检测到 pnpm-lock.yaml，使用 pnpm 缓存优先安装依赖..."
+      pnpm install --frozen-lockfile --prefer-offline
+    elif [ -f "bun.lock" ] || [ -f "bun.lockb" ]; then
+      echo "  + 检测到 bun 锁文件，执行 bun install..."
+      bun install --frozen-lockfile
+    elif [ -f "yarn.lock" ]; then
+      echo "  + 检测到 yarn.lock，执行 yarn install..."
+      yarn install --immutable || yarn install --frozen-lockfile
+    elif [ -f "package-lock.json" ]; then
+      echo "  + 检测到 package-lock.json，执行 npm ci..."
+      npm ci --prefer-offline --no-audit
+    fi
+
+    if [ -f "uv.lock" ]; then
+      echo "  + 检测到 uv.lock，使用 uv 同步 Python 虚拟环境..."
+      uv sync --frozen
+    elif [ -f "pyproject.toml" ] && command -v uv >/dev/null 2>&1; then
+      echo "  + 检测到 pyproject.toml，执行 uv sync..."
+      uv sync
+    fi
+
+    echo "==> [orca.yaml] 工作区 ${ORCA_WORKSPACE_NAME:-worktree} 初始化完成。"
+
+  # 在界面归档工作区或执行 `orca worktree rm --run-hooks` 移除前自动执行
+  archive: |
+    set -euo pipefail
+    echo "==> [orca.yaml] 正在清理工作区临时产物: ${ORCA_WORKSPACE_NAME:-worktree}..."
+
+    # 若存在工作区专属的 Docker Compose 服务则自动停止并清理匿名卷
+    if [ -f "docker-compose.yml" ] && command -v docker >/dev/null 2>&1; then
+      docker compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+    fi
+
+    # 清理体积较大的本地构建缓存目录
+    rm -rf .next .turbo dist coverage .pytest_cache 2>/dev/null || true
+    echo "==> [orca.yaml] 归档清理钩子执行完毕。"

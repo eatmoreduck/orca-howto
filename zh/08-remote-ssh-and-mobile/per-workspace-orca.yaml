@@ -1,0 +1,83 @@
+# ==============================================================================
+# per-workspace-orca.yaml（复制到项目仓库根目录并命名为 `orca.yaml`）
+#
+# 定义按工作区动态拉起、闲置自动休眠、删分支自动销毁的沙箱配方（`environmentRecipes`）。
+# 严格对齐 Orca v1.4.320 内置 `orca-per-workspace-env` 官方规范。
+#
+# 使用须知：
+# 1. 请将本配置合入主工作区基线分支（如 `main`），否则新建工作区时的 "Run on"
+#    下拉选择器不会展示对应配方。
+# 2. 先执行零成本静态校验（确保 0 fail 且 0 warn）：
+#      orca vm recipe doctor cloud-sandbox --repo-path . --json
+# 3. 再执行真实云资源拉起 -> JSON 契约校验 -> 自动销毁全闭环测试：
+#      orca vm recipe doctor cloud-sandbox --provision --json
+# ==============================================================================
+
+scripts:
+  # 新建 Worktree 时自动执行的初始化命令（`orca vm env doctor --run-setup` 也会校验它）
+  setup: |
+    pnpm install --frozen-lockfile
+
+environmentRecipes:
+  # ----------------------------------------------------------------------------
+  # 配方 1：基于认证快照秒级启动的云端隔离沙箱（Orca-server 模式）
+  #
+  # `create` 与 `resume` 脚本的 stdout 标准输出契约（进度日志务必重定向至 stderr `>&2`！）：
+  # {
+  #   "schemaVersion": 1,
+  #   "pairingCode": "orca://pair?...",
+  #   "projectRoot": "/workspace/repo",
+  #   "userData": { "provider": "cloud-vm", "resourceId": "vm_abc123" }
+  # }
+  # ----------------------------------------------------------------------------
+  - id: cloud-sandbox
+    name: 云端隔离沙箱 (按需销毁型 VM)
+    create: ./scripts/orca-vm/cloud-sandbox-create.sh
+    suspend: ./scripts/orca-vm/cloud-sandbox-suspend.sh
+    resume: ./scripts/orca-vm/cloud-sandbox-resume.sh
+    destroy: ./scripts/orca-vm/cloud-sandbox-destroy.sh
+
+    # 步骤超时上限（整数秒，范围 1..86400）；超时后 Orca 会自动终止整个子进程树
+    timeoutSeconds:
+      create: 900
+      suspend: 120
+      resume: 300
+      destroy: 120
+
+    # 最小权限环境变量白名单：仅向生命周期脚本透传云厂商 CLI 与私库拉取所需的变量
+    # （PATH、HOME、USER、SHELL、LANG、TMPDIR 以及 ORCA_* 变量始终默认保留）
+    passEnv:
+      - GH_TOKEN
+      - GITHUB_TOKEN
+      - "VERCEL_*"
+      - "FLY_*"
+
+  # ----------------------------------------------------------------------------
+  # 配方 2：常驻大内存远程 SSH 编译机（Direct SSH 直连模式）
+  #
+  # 无需在远端运行 `orca serve`；`create` 脚本同步基线仓库后在 stdout 输出：
+  # {
+  #   "schemaVersion": 1,
+  #   "connection": {
+  #     "type": "ssh",
+  #     "projectRoot": "/srv/workspaces/repo",
+  #     "target": {
+  #       "label": "build-host",
+  #       "host": "build.internal.example.com",
+  #       "port": 22,
+  #       "username": "ubuntu",
+  #       "portForwards": [
+  #         { "localPort": 3000, "remoteHost": "127.0.0.1", "remotePort": 3000, "label": "web" }
+  #       ]
+  #     }
+  #   }
+  # }
+  # ----------------------------------------------------------------------------
+  - id: dedicated-ssh-host
+    name: 大内存 SSH 远程编译机
+    create: ./scripts/orca-vm/ssh-host-create.sh
+    destroy: none
+    timeoutSeconds:
+      create: 300
+    passEnv:
+      - SSH_AUTH_SOCK

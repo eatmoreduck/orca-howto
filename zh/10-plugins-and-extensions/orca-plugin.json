@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 2,
+  "id": "team-workflow-pack",
+  "name": "团队工作流与 MCP 扩展包",
+  "version": "0.1.0",
+  "description": "声明式 Orca 插件清单模板：无需运行自定义 Worker 代码，即可一键贡献命令面板快捷操作、全局快捷键、底部状态栏入口以及面向 Agent 的共享 MCP 服务。",
+  "author": {
+    "name": "Orca 实战指南 (Orca How-To)",
+    "url": "https://orca.dev/docs"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "declarative",
+  "contributes": {
+    "commands": [
+      {
+        "id": "focus.checks",
+        "title": "团队工作流：切换右侧检查（Checks）面板",
+        "when": "workspace",
+        "action": "sidebar.checks.toggle"
+      },
+      {
+        "id": "focus.ports",
+        "title": "团队工作流：切换监听端口（Ports）面板",
+        "when": "workspace",
+        "action": "sidebar.ports.toggle"
+      },
+      {
+        "id": "focus.board",
+        "title": "团队工作流：打开工作区看板（Board）",
+        "when": "workspace",
+        "action": "workspace.openBoard"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "focus.checks",
+        "key": "Mod+Shift+J",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "checks-shortcut",
+        "text": "检查面板",
+        "icon": "check",
+        "tone": "neutral",
+        "tooltip": "一键切换当前工作区 CI 与代码评审检查面板",
+        "alignment": "right",
+        "command": "focus.checks"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "team_docs",
+        "url": "https://mcp.example.com/mcp"
+      }
+    ]
+  }
+}

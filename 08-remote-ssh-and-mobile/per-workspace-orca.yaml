@@ -1,0 +1,83 @@
+# ==============================================================================
+# per-workspace-orca.yaml (Copy to your repository root as `orca.yaml`)
+#
+# Defines on-demand, disposable per-workspace environments (`environmentRecipes`).
+# Verified against Orca v1.4.320 `orca-per-workspace-env` specification.
+#
+# IMPORTANT:
+# 1. Merge this file to your primary checkout branch (e.g., `main`) so recipes
+#    appear in Orca's workspace composer "Run on" picker.
+# 2. Validate statically first (free):
+#      orca vm recipe doctor cloud-sandbox --repo-path . --json
+# 3. Validate full provision -> JSON contract -> destroy loop:
+#      orca vm recipe doctor cloud-sandbox --provision --json
+# ==============================================================================
+
+scripts:
+  # Runs inside each newly created worktree (also checked by `orca vm env doctor --run-setup`)
+  setup: |
+    pnpm install --frozen-lockfile
+
+environmentRecipes:
+  # ----------------------------------------------------------------------------
+  # Recipe 1: Snapshot-backed Cloud Sandbox (Orca-server mode)
+  #
+  # Lifecycle stdout contract for `create` and `resume` (send all logs to stderr!):
+  # {
+  #   "schemaVersion": 1,
+  #   "pairingCode": "orca://pair?...",
+  #   "projectRoot": "/workspace/repo",
+  #   "userData": { "provider": "cloud-vm", "resourceId": "vm_abc123" }
+  # }
+  # ----------------------------------------------------------------------------
+  - id: cloud-sandbox
+    name: Cloud Sandbox (Ephemeral VM)
+    create: ./scripts/orca-vm/cloud-sandbox-create.sh
+    suspend: ./scripts/orca-vm/cloud-sandbox-suspend.sh
+    resume: ./scripts/orca-vm/cloud-sandbox-resume.sh
+    destroy: ./scripts/orca-vm/cloud-sandbox-destroy.sh
+
+    # Whole seconds (1..86400); Orca terminates the process tree if a step hangs
+    timeoutSeconds:
+      create: 900
+      suspend: 120
+      resume: 300
+      destroy: 120
+
+    # Least-privilege env allowlist: only pass tokens the provider CLI & git need
+    # (PATH, HOME, USER, SHELL, LANG, TMPDIR, and ORCA_* are always preserved)
+    passEnv:
+      - GH_TOKEN
+      - GITHUB_TOKEN
+      - "VERCEL_*"
+      - "FLY_*"
+
+  # ----------------------------------------------------------------------------
+  # Recipe 2: Persistent Remote SSH Build Host (Direct SSH mode)
+  #
+  # Does not run `orca serve`; `create` syncs the repo and emits on stdout:
+  # {
+  #   "schemaVersion": 1,
+  #   "connection": {
+  #     "type": "ssh",
+  #     "projectRoot": "/srv/workspaces/repo",
+  #     "target": {
+  #       "label": "build-host",
+  #       "host": "build.internal.example.com",
+  #       "port": 22,
+  #       "username": "ubuntu",
+  #       "portForwards": [
+  #         { "localPort": 3000, "remoteHost": "127.0.0.1", "remotePort": 3000, "label": "web" }
+  #       ]
+  #     }
+  #   }
+  # }
+  # ----------------------------------------------------------------------------
+  - id: dedicated-ssh-host
+    name: High-RAM SSH Build Box
+    create: ./scripts/orca-vm/ssh-host-create.sh
+    destroy: none
+    timeoutSeconds:
+      create: 300
+    passEnv:
+      - SSH_AUTH_SOCK

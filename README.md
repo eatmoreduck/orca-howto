@@ -14,7 +14,7 @@
 [![Modules](https://img.shields.io/badge/Modules-10%20Progressive%20Chapters-0EA5E9?style=flat-square)](LEARNING-ROADMAP.md)
 [![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-10B981?style=flat-square)](zh/README.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=flat-square)](LICENSE)
-[![Support](https://img.shields.io/badge/%E2%98%95%20Support-Buy%20Me%20a%20Coffee-F59E0B?style=flat-square)](https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS)
+[![Support](https://img.shields.io/badge/%E2%98%95%20Support-Buy%20Me%20a%20Coffee-F59E0B?style=flat-square)](https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo)
 
 ---
 
@@ -156,7 +156,7 @@ uv run pytest scripts/tests/ -v
 
 **Orca How-To** is free, open-source, and actively maintained alongside fast-moving Orca releases. If this playbook saves you hours or levels up your multi-agent workflow, consider fueling future chapters and EPUB editions:
 
-- **[☕ Buy Me a Coffee / Become a Supporter (Global Card · Apple Pay · Google Pay)](https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS)**
+- **[☕ Buy Me a Coffee / Become a Supporter (Global Card · Apple Pay · Google Pay)](https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo)**
 
 ---
 

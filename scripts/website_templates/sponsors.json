@@ -2,7 +2,7 @@
   "enabled": true,
   "cname": "orca.eatmoreduck.com",
   "support_email": "support@eatmoreduck.com",
-  "primary_url": "https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS",
+  "primary_url": "https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo",
   "github_repo": "https://github.com/eatmoreduck/orca-howto",
   "channels": [
     {
@@ -11,7 +11,7 @@
       "label_zh": "离线电子书支持包 / 请喝咖啡（$3 起）",
       "desc_en": "Pay what you want ($3.00 USD minimum, $5.00 suggested). Instant download of English & Chinese offline EPUB editions.",
       "desc_zh": "随心付（最低 $3.00 USD，推荐 $5.00），支持国际信用卡与 Apple Pay，付款后即时下载中英双版离线 EPUB 电子书。",
-      "url": "https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS",
+      "url": "https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo",
       "badge": "Global"
     }
   ],

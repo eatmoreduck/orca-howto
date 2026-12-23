@@ -14,7 +14,7 @@
 [![渐进章节](https://img.shields.io/badge/%E7%AB%A0%E8%8A%82-10%20%E5%A4%A7%E6%B8%90%E8%BF%9B%E6%A8%A1%E5%9D%97-0EA5E9?style=flat-square)](LEARNING-ROADMAP.md)
 [![中英双语](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-10B981?style=flat-square)](../README.md)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-334155?style=flat-square)](../LICENSE)
-[![赞赏支持](https://img.shields.io/badge/%E2%98%95%20%E6%94%AF%E6%8C%81%E4%BD%9C%E8%80%85-%E8%AF%B7%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-F59E0B?style=flat-square)](https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS)
+[![赞赏支持](https://img.shields.io/badge/%E2%98%95%20%E6%94%AF%E6%8C%81%E4%BD%9C%E8%80%85-%E8%AF%B7%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-F59E0B?style=flat-square)](https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo)
 
 ---
 
@@ -156,7 +156,7 @@ uv run pytest scripts/tests/ -v
 
 **Orca How-To** 完全开源免费，并紧跟 Orca 官方高频迭代持续更新。如果这本手册帮你省下了几小时摸索时间，或让你的多智能体工程效率翻倍，欢迎请作者喝杯咖啡支持后续章节与电子书更新：
 
-- **[☕ 请作者喝杯咖啡 / 成为支持者（支持全球信用卡 · Apple Pay · Google Pay）](https://www.creem.io/payment/prod_1CuiQ3akEeCGRjujuTwOdS)**
+- **[☕ 请作者喝杯咖啡 / 成为支持者（支持全球信用卡 · Apple Pay · Google Pay）](https://www.creem.io/payment/prod_3Nlt8uO0YHeX69zuQ8kxJo)**
 
 ---
 

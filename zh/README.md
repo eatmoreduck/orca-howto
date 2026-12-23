@@ -9,6 +9,7 @@
 
 > **面向零基础到高阶开发者的 [Orca (`stablyai/orca`)](https://github.com/stablyai/orca) 视觉化、示例驱动实战指南** —— 从第一个 15 分钟并行 Worktree，一路进阶至多智能体编排、7×24 小时纯 Markdown 记忆 Bot、Design Mode 网页点选投喂、后台无感 Computer Use 与插件开发。
 
+[![在线阅读电子书](https://img.shields.io/badge/%F0%9F%93%96%20%E5%9C%A8%E7%BA%BF%E7%94%B5%E5%AD%90%E4%B9%A6-orca.eatmoreduck.com-0F172A?style=flat-square)](https://orca.eatmoreduck.com/zh/)
 [![Orca 版本验证](https://img.shields.io/badge/Orca-v1.4.320%2B-0284C7?style=flat-square)](https://github.com/stablyai/orca)
 [![渐进章节](https://img.shields.io/badge/%E7%AB%A0%E8%8A%82-10%20%E5%A4%A7%E6%B8%90%E8%BF%9B%E6%A8%A1%E5%9D%97-0EA5E9?style=flat-square)](LEARNING-ROADMAP.md)
 [![中英双语](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-10B981?style=flat-square)](../README.md)

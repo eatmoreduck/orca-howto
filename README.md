@@ -9,6 +9,7 @@
 
 > **A visual, example-driven playbook to master [Orca (`stablyai/orca`)](https://github.com/stablyai/orca)** — from your first 15-minute parallel worktree to multi-agent orchestration, 24/7 Markdown-powered Bots, Design Mode, background Computer Use, and custom plugins.
 
+[![Read Online](https://img.shields.io/badge/%F0%9F%93%96%20Read%20Online-orca.eatmoreduck.com-0F172A?style=flat-square)](https://orca.eatmoreduck.com)
 [![Orca Verified](https://img.shields.io/badge/Orca-v1.4.320%2B-0284C7?style=flat-square)](https://github.com/stablyai/orca)
 [![Modules](https://img.shields.io/badge/Modules-10%20Progressive%20Chapters-0EA5E9?style=flat-square)](LEARNING-ROADMAP.md)
 [![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-10B981?style=flat-square)](zh/README.md)
